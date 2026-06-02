@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>To-Do</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #f5f5f5;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 48px 16px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 480px;
+    }
+
+    h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: #111;
+      margin-bottom: 24px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      padding: 10px 14px;
+      font-size: 1rem;
+      border: 1.5px solid #ddd;
+      border-radius: 8px;
+      outline: none;
+      background: #fff;
+      transition: border-color 0.15s;
+    }
+
+    input[type="text"]:focus { border-color: #555; }
+
+    button.add-btn {
+      padding: 10px 18px;
+      font-size: 1rem;
+      font-weight: 600;
+      background: #111;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    button.add-btn:hover { background: #333; }
+
+    .task-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+
+    .task {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #fff;
+      border: 1.5px solid #e8e8e8;
+      border-radius: 8px;
+      padding: 12px 14px;
+      transition: opacity 0.15s;
+    }
+
+    .task.done { opacity: 0.5; }
+
+    .task input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: #111;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .task-text {
+      flex: 1;
+      font-size: 0.95rem;
+      color: #222;
+      word-break: break-word;
+    }
+
+    .task.done .task-text {
+      text-decoration: line-through;
+      color: #888;
+    }
+
+    button.delete-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: #bbb;
+      font-size: 1.1rem;
+      line-height: 1;
+      padding: 2px 4px;
+      border-radius: 4px;
+      transition: color 0.15s;
+      flex-shrink: 0;
+    }
+
+    button.delete-btn:hover { color: #e33; }
+
+    .empty {
+      text-align: center;
+      color: #aaa;
+      font-size: 0.9rem;
+      margin-top: 40px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>To-Do</h1>
+    <div class="input-row">
+      <input type="text" id="task-input" placeholder="Add a task…" maxlength="200">
+      <button class="add-btn" onclick="addTask()">Add</button>
+    </div>
+    <ul class="task-list" id="task-list"></ul>
+    <p class="empty" id="empty-msg">No tasks yet. Add one above.</p>
+  </div>
+
+  <script>
+    const input = document.getElementById('task-input');
+    const list  = document.getElementById('task-list');
+    const empty = document.getElementById('empty-msg');
+
+    let tasks = JSON.parse(localStorage.getItem('tasks') || '[]');
+
+    function save() {
+      localStorage.setItem('tasks', JSON.stringify(tasks));
+    }
+
+    function render() {
+      list.innerHTML = '';
+      empty.style.display = tasks.length ? 'none' : 'block';
+
+      tasks.forEach((task, i) => {
+        const li = document.createElement('li');
+        li.className = 'task' + (task.done ? ' done' : '');
+
+        const cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.checked = task.done;
+        cb.addEventListener('change', () => {
+          tasks[i].done = cb.checked;
+          save(); render();
+        });
+
+        const span = document.createElement('span');
+        span.className = 'task-text';
+        span.textContent = task.text;
+
+        const del = document.createElement('button');
+        del.className = 'delete-btn';
+        del.title = 'Delete';
+        del.textContent = '✕';
+        del.addEventListener('click', () => {
+          tasks.splice(i, 1);
+          save(); render();
+        });
+
+        li.append(cb, span, del);
+        list.appendChild(li);
+      });
+    }
+
+    function addTask() {
+      const text = input.value.trim();
+      if (!text) return;
+      tasks.push({ text, done: false });
+      input.value = '';
+      save(); render();
+    }
+
+    input.addEventListener('keydown', e => { if (e.key === 'Enter') addTask(); });
+
+    render();
+  </script>
+</body>
+</html>
